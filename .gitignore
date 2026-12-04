@@ -22,3 +22,10 @@ __pycache__/
 Thumbs.db
 .idea/
 .vscode/
+
+# Desktop packaging and local runtime
+/.desktop-local/
+/desktop-dist/
+/artifacts/
+/runtime/
+/desktop-host/
