@@ -1,0 +1,24 @@
+# Local credentials and runtime data
+.env
+.env.*
+!.env.example
+.runtime.json
+/data/
+/RULE-NOTES.md
+/verify.mjs
+node_modules/
+.cache/
+__pycache__/
+*.log
+*.bak
+*.backup
+*.zip
+/backups/
+/dist/
+/build/
+/release/
+/publish/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

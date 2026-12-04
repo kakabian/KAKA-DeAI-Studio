@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>KAKA 消痕工坊 · 本地去 AI 味工作台</title>
+    <link rel="icon" type="image/svg+xml" href="/kaka-mark.svg" />
+    <meta name="author" content="KaKa" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <img class="kaka-logo" src="/kaka-mark.svg" width="44" height="44" alt="KaKa 项目标识" />
+        <div class="brand-copy">
+          <div class="brand-name">KAKA 消痕工坊</div>
+          <div class="brand-sub">LOCAL DE-AI STUDIO</div>
+        </div>
+      </div>
+      <div class="topbar-status">
+        <span class="chip" id="llmChip">模型未配置</span>
+        <span class="chip" id="zqChip">朱雀未配置</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="historyBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 8v4.5l3 1.8" />
+            <path d="M3.6 9.6A8.5 8.5 0 1 1 4 15.4" />
+            <path d="M3 5v5h5" />
+          </svg>
+          历史
+        </button>
+        <button class="icon-btn" id="settingsBtn">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M12 3.6v2.2M12 18.2v2.2M4.9 7.4l1.9 1.1M17.2 15.5l1.9 1.1M4.9 16.6l1.9-1.1M17.2 8.5l1.9-1.1" />
+          </svg>
+          设置
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-head">
+        <div class="page-title">
+          <h1>把机器味洗掉，把故事留下</h1>
+          <p>本机管理流程 · 模型改写与朱雀检测调用所选服务</p>
+        </div>
+        <div class="mode-tabs" id="modeTabs">
+          <button data-mode="single" class="active">单篇</button>
+          <button data-mode="batch">批量</button>
+        </div>
+      </section>
+
+      <section class="toolbar">
+        <div class="toolbar-main">
+          <div class="group">
+            <span class="group-label">体裁</span>
+            <div class="seg" id="typeSeg">
+              <button data-value="novel" class="active">小说</button>
+              <button data-value="script">剧本</button>
+              <button data-value="media">公众号</button>
+              <button data-value="paper">报告/论文</button>
+            </div>
+          </div>
+          <div class="group">
+            <span class="group-label">版本</span>
+            <div class="seg" id="versionSeg">
+              <button data-value="fast">快速</button>
+              <button data-value="review" class="active">审校</button>
+              <button data-value="paper">学术</button>
+            </div>
+          </div>
+          <div class="group">
+            <span class="group-label">强度</span>
+            <div class="seg" id="levelSeg">
+              <button data-value="1">低</button>
+              <button data-value="2" class="active">中</button>
+              <button data-value="3">高</button>
+            </div>
+          </div>
+          <div class="group">
+            <span class="group-label">引擎</span>
+            <div class="seg" id="styleSeg">
+              <button data-value="deai" class="active" title="逐句调整表达，优先控制与原文的字面距离；不保证检测分数">降重</button>
+              <button data-value="natural" title="口语化改写，以可读性为目标；实际效果需人工复核">自然</button>
+              <button data-value="webnovel" title="免费网文口语，短句多">网文</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar-divider"></div>
+
+        <div class="toolbar-foot">
+          <div class="switches">
+            <label class="switch">
+              <input type="checkbox" id="autoDetect" checked />
+              <i></i>
+              <span>完成后朱雀复检</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="autoFixRisky" checked />
+              <i></i>
+              <span>高风险段再改一轮</span>
+            </label>
+            <label class="switch">
+              <input type="checkbox" id="showDiff" checked />
+              <i></i>
+              <span>显示原稿对照</span>
+            </label>
+          </div>
+          <div class="actions">
+            <button class="ghost" id="detectInputBtn">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.2" />
+                <path d="M15.6 15.6 20 20" />
+                <path d="M8.6 11h4.8M11 8.6v4.8" />
+              </svg>
+              朱雀检测
+            </button>
+            <button class="primary" id="runBtn">开始消痕</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="workspace" id="singleWorkspace">
+        <article class="pane">
+          <div class="pane-head">
+            <div class="pane-title">原稿<span class="count" id="inChars">0 字</span></div>
+            <div class="pane-actions">
+              <button class="ghost small" id="importBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 16V5" />
+                  <path d="M7.8 9.2 12 5l4.2 4.2" />
+                  <path d="M5 16.5v2.1a1.4 1.4 0 0 0 1.4 1.4h11.2a1.4 1.4 0 0 0 1.4-1.4v-2.1" />
+                </svg>
+                导入
+              </button>
+              <button class="ghost small" id="clearBtn">清空</button>
+              <input type="file" id="fileInput" accept=".txt,.md,text/plain" hidden />
+            </div>
+          </div>
+          <textarea
+            id="input"
+            placeholder="把要处理的中文正文粘贴到这里。&#10;建议单次 2000–10000 字，2000 字以上朱雀打分更稳。"
+          ></textarea>
+        </article>
+
+        <article class="pane">
+          <div class="pane-head">
+            <div class="pane-title">结果<span class="count" id="outChars">0 字</span></div>
+            <div class="pane-actions">
+              <button class="ghost small" id="copyBtn">复制</button>
+              <button class="ghost small" id="downloadBtn">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 4v11" />
+                  <path d="M7.8 10.8 12 15l4.2-4.2" />
+                  <path d="M5 17.5v1.1a1.4 1.4 0 0 0 1.4 1.4h11.2a1.4 1.4 0 0 0 1.4-1.4v-1.1" />
+                </svg>
+                下载
+              </button>
+            </div>
+          </div>
+          <div class="output" id="output"></div>
+        </article>
+      </section>
+
+      <section class="batch-card" id="batchWorkspace" hidden>
+        <div class="batch-head">
+          <div>
+            <div class="batch-title">批量处理 <span class="count-chip" id="batchCount">0/0</span></div>
+            <div class="batch-sub" id="batchSub">顺序处理 0 个文件，共 0 字</div>
+          </div>
+          <div class="batch-actions">
+            <button class="ghost" id="batchDetectBtn">检测原稿</button>
+            <button class="primary" id="batchRunBtn">▶ 开始批量处理</button>
+            <button class="ghost" id="batchDownloadAll" disabled>打包下载</button>
+            <button class="ghost" id="batchAddBtn">添加文件</button>
+            <button class="ghost" id="batchClearBtn">清空队列</button>
+          </div>
+        </div>
+        <div class="batch-progress">
+          <span class="batch-progress-text" id="batchProgressText">等待开始</span>
+          <div class="batch-bar"><div class="batch-bar-fill" id="batchBarFill"></div></div>
+          <span class="batch-percent" id="batchPercent">0%</span>
+        </div>
+        <div class="batch-list" id="batchList">
+          <div class="batch-empty" id="batchEmpty">
+            把 .txt / .md 文件拖到这里，或点「添加文件」<br />
+            <span class="muted">可以一次选多个，按顺序处理</span>
+          </div>
+        </div>
+        <input type="file" id="batchInput" accept=".txt,.md,text/plain" multiple hidden />
+      </section>
+
+      <section class="panels">
+        <article class="panel">
+          <header class="panel-head">
+            <span class="panel-title">执行过程</span>
+            <span class="muted" id="statusText">待开始</span>
+          </header>
+          <ol class="timeline" id="timeline"></ol>
+        </article>
+
+        <article class="panel">
+          <header class="panel-head">
+            <span class="panel-title">朱雀检测</span>
+            <div class="detect-tools">
+              <label class="switch sm" title="默认按段落逐段打分；关闭会合并整篇，容易只剩 0/100">
+                <input type="checkbox" id="detectSplit" checked />
+                <i></i>
+                <span>细分片段</span>
+              </label>
+              <button class="ghost small" id="detectBtn">复检</button>
+            </div>
+          </header>
+          <div class="detect-body" id="detectBody">
+            <div class="empty-note">还没有检测结果</div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div class="modal" id="settingsModal" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2>模型设置</h2>
+          <button class="icon" id="closeSettings">×</button>
+        </div>
+        <div class="modal-body">
+          <label class="field">
+            <span>服务商</span>
+            <select id="providerSelect"></select>
+          </label>
+          <label class="field">
+            <span>Base URL</span>
+            <input id="baseUrl" placeholder="https://api.deepseek.com/v1" />
+          </label>
+          <label class="field">
+            <span>模型</span>
+            <input id="model" list="modelList" placeholder="deepseek-chat" />
+            <datalist id="modelList"></datalist>
+          </label>
+          <label class="field">
+            <span>API Key</span>
+            <input id="apiKey" type="password" placeholder="留空则沿用已保存的 Key" />
+          </label>
+          <label class="field">
+            <span>朱雀 Key（EdgeOne Makers）</span>
+            <input id="zhuqueKey" type="password" placeholder="留空则沿用已保存的 Key" />
+          </label>
+          <p class="hint" id="providerNote"></p>
+          <div class="row">
+            <button class="ghost" id="testBtn">测试连接</button>
+            <span class="muted" id="testResult"></span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="primary" id="saveSettings">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="fileModal" hidden>
+      <div class="modal-card wide">
+        <div class="modal-head">
+          <h2 id="fileModalTitle">文件</h2>
+          <button class="icon" id="closeFileModal">×</button>
+        </div>
+        <div class="modal-body file-compare">
+          <div class="file-col">
+            <div class="file-col-head">原文 <span class="muted" id="fileModalMeta"></span></div>
+            <textarea id="fileModalOrigin" readonly></textarea>
+          </div>
+          <div class="file-col">
+            <div class="file-col-head">结果</div>
+            <textarea id="fileModalResult" readonly></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="ghost" id="fileModalUse">载入到单篇</button>
+          <button class="primary" id="fileModalDownload">下载结果</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer" id="historyDrawer" hidden>
+      <div class="drawer-head">
+        <h2>历史记录</h2>
+        <button class="icon" id="closeHistory">×</button>
+      </div>
+      <div class="drawer-body" id="historyList"></div>
+    </div>
+
+    <footer class="kaka-footer">
+      <div><strong>KaKa</strong> · KAKA 消痕工坊 · © 2026 KaKa</div>
+      <details><summary>关于项目、版权与数据说明</summary>
+        <p>KaKa 标识及本项目中 KaKa 实际享有权利的内容归相应权利人所有；第三方商标、服务、字体及其内容的权利不因本声明转移。本项目不隶属于腾讯或其他服务商，不表示官方合作或背书。</p>
+        <p>页面在本机运行；调用云端模型或朱雀检测时，相应文本会发送至你配置的服务。请只处理拥有使用权或已获授权的内容。</p>
+        <p>检测占比不是作者身份或原创性证明，不承诺特定分数、通过率或机构认可。当前未授予额外的开放源代码许可；第三方许可及 GitHub 平台条款明示的权利仍依其执行。</p>
+      </details>
+    </footer>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

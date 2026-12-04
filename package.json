@@ -1,0 +1,16 @@
+{
+  "name": "deai-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "node scripts/check-source.mjs"
+  },
+  "description": "KaKa 消痕工坊：本地中文改写、校对与检测对照工作台",
+  "author": "KaKa",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  }
+}
